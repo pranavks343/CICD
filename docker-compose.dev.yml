@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # MySQL Database (same as production)
+  mysql:
+    image: mysql:8.0
+    container_name: cicd-mysql-dev
+    environment:
+      MYSQL_ROOT_PASSWORD: PRANAVk@28
+      MYSQL_DATABASE: cicd
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: app_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_dev_data:/var/lib/mysql
+    networks:
+      - cicd-dev-network
+
+  # Spring Boot Backend (with hot reload)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: cicd-backend-dev
+    ports:
+      - "8080:8080"
+      - "5005:5005"  # Debug port
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cicd?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: PRANAVk@28
+      JWT_SECRET: healthVaultSecretKeyForJWTTokenGeneration2024
+      JWT_EXPIRATION: 86400000
+      SPRING_DEVTOOLS_RESTART_ENABLED: true
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/target:/app/target
+    depends_on:
+      - mysql
+    networks:
+      - cicd-dev-network
+
+  # React Frontend (with hot reload)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: cicd-frontend-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - /app/node_modules
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080
+      CHOKIDAR_USEPOLLING: true
+    depends_on:
+      - backend
+    networks:
+      - cicd-dev-network
+
+volumes:
+  mysql_dev_data:
+    driver: local
+
+networks:
+  cicd-dev-network:
+    driver: bridge

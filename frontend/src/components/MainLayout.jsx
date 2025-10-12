@@ -42,12 +42,9 @@ function MainLayout() {
 
           {/* Main Content */}
           <main
-            className={`flex-1 transition-all duration-300
-              ${sidebarOpen ? 'ml-0' : 'ml-0'}
-              lg:ml-56
-            `}
+            className="flex-1 min-w-0 transition-all duration-300 lg:ml-0"
           >
-            <div className="p-3 lg:p-6">
+            <div className="px-4 py-3 sm:px-5 lg:px-6 lg:py-6">
               <Routes>
                 <Route path="/home" element={<Home />} />
                 <Route path="/dashboard" element={getDashboardComponent()} />

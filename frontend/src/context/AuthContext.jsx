@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react'
+import React, { createContext, useContext, useReducer, useEffect, useCallback, useMemo } from 'react'
 import { authAPI, checkBackendHealth } from '../services/api'
 
 const AuthContext = createContext()
@@ -154,119 +154,113 @@ export function AuthProvider({ children }) {
   }, [])
 
   // Login function
-  const login = async (email, password) => {
+  const login = useCallback(async (email, password) => {
     dispatch({ type: AUTH_ACTIONS.LOGIN_START })
     
+    const isNetworkError = (err) => {
+      const msg = (err && err.message) || ''
+      return err?.name === 'TypeError' || /Network|Failed to fetch|fetch failed|CORS/i.test(msg)
+    }
+
     try {
-      if (state.backendConnected) {
-        // Use backend API
-        const response = await authAPI.login(email, password)
-        
-        if (response.success) {
-          localStorage.setItem('healthvault_user', JSON.stringify(response.user))
-          dispatch({ type: AUTH_ACTIONS.LOGIN_SUCCESS, payload: response.user })
-          return { success: true }
-        } else {
-          dispatch({ type: AUTH_ACTIONS.LOGIN_FAILURE, payload: response.message })
-          return { success: false, error: response.message }
-        }
+      // Always try backend first
+      const response = await authAPI.login(email, password)
+      
+      if (response.success) {
+        localStorage.setItem('healthvault_user', JSON.stringify(response.user))
+        dispatch({ type: AUTH_ACTIONS.LOGIN_SUCCESS, payload: response.user })
+        return { success: true }
       } else {
-        // Fallback to mock authentication
+        dispatch({ type: AUTH_ACTIONS.LOGIN_FAILURE, payload: response.message })
+        return { success: false, error: response.message }
+      }
+    } catch (error) {
+      // Fallback to mock only on true network failure
+      if (isNetworkError(error)) {
         await new Promise(resolve => setTimeout(resolve, 500))
-        
         const user = mockUsers.find(u => u.email === email && u.password === password)
-        
         if (user) {
           const { password: _, ...userWithoutPassword } = user
           localStorage.setItem('healthvault_user', JSON.stringify(userWithoutPassword))
           dispatch({ type: AUTH_ACTIONS.LOGIN_SUCCESS, payload: userWithoutPassword })
           return { success: true }
-        } else {
-          const error = 'Invalid email or password'
-          dispatch({ type: AUTH_ACTIONS.LOGIN_FAILURE, payload: error })
-          return { success: false, error }
         }
       }
-    } catch (error) {
       const errorMessage = error.message || 'Login failed. Please try again.'
       dispatch({ type: AUTH_ACTIONS.LOGIN_FAILURE, payload: errorMessage })
       return { success: false, error: errorMessage }
     }
-  }
+  }, [])
 
   // Register function
-  const register = async (userData) => {
+  const register = useCallback(async (userData) => {
     dispatch({ type: AUTH_ACTIONS.REGISTER_START })
     
+    const isNetworkError = (err) => {
+      const msg = (err && err.message) || ''
+      return err?.name === 'TypeError' || /Network|Failed to fetch|fetch failed|CORS/i.test(msg)
+    }
+
     try {
-      if (state.backendConnected) {
-        // Use backend API
-        const response = await authAPI.register(userData)
-        
-        if (response.success) {
-          localStorage.setItem('healthvault_user', JSON.stringify(response.user))
-          dispatch({ type: AUTH_ACTIONS.REGISTER_SUCCESS, payload: response.user })
-          return { success: true }
-        } else {
-          dispatch({ type: AUTH_ACTIONS.REGISTER_FAILURE, payload: response.message })
-          return { success: false, error: response.message }
-        }
+      // Always try backend first
+      const response = await authAPI.register(userData)
+      
+      if (response.success) {
+        localStorage.setItem('healthvault_user', JSON.stringify(response.user))
+        dispatch({ type: AUTH_ACTIONS.REGISTER_SUCCESS, payload: response.user })
+        return { success: true }
       } else {
-        // Fallback to mock registration
+        dispatch({ type: AUTH_ACTIONS.REGISTER_FAILURE, payload: response.message })
+        return { success: false, error: response.message }
+      }
+    } catch (error) {
+      // Fallback to mock only on true network failure
+      if (isNetworkError(error)) {
         await new Promise(resolve => setTimeout(resolve, 800))
-        
         const existingUser = mockUsers.find(u => u.email === userData.email)
         if (existingUser) {
-          const error = 'User with this email already exists'
-          dispatch({ type: AUTH_ACTIONS.REGISTER_FAILURE, payload: error })
-          return { success: false, error }
+          const errMsg = 'User with this email already exists'
+          dispatch({ type: AUTH_ACTIONS.REGISTER_FAILURE, payload: errMsg })
+          return { success: false, error: errMsg }
         }
-        
-        const newUser = {
-          id: (mockUsers.length + 1).toString(),
-          ...userData,
-        }
-        
+        const newUser = { id: (mockUsers.length + 1).toString(), ...userData }
         mockUsers.push(newUser)
-        
         const { password: _, ...userWithoutPassword } = newUser
         localStorage.setItem('healthvault_user', JSON.stringify(userWithoutPassword))
-        
         dispatch({ type: AUTH_ACTIONS.REGISTER_SUCCESS, payload: userWithoutPassword })
         return { success: true }
       }
-    } catch (error) {
       const errorMessage = error.message || 'Registration failed. Please try again.'
       dispatch({ type: AUTH_ACTIONS.REGISTER_FAILURE, payload: errorMessage })
       return { success: false, error: errorMessage }
     }
-  }
+  }, [])
 
   // Logout function
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem('healthvault_user')
     dispatch({ type: AUTH_ACTIONS.LOGOUT })
-  }
+  }, [])
 
   // Clear error function
-  const clearError = () => {
+  const clearError = useCallback(() => {
     dispatch({ type: AUTH_ACTIONS.CLEAR_ERROR })
-  }
+  }, [])
 
   // Role checking function
-  const hasRole = (role) => {
+  const hasRole = useCallback((role) => {
     if (!state.user) return false
     return state.user.role === role
-  }
+  }, [state.user])
 
-  const value = {
+  const value = useMemo(() => ({
     ...state,
     login,
     register,
     logout,
     clearError,
     hasRole,
-  }
+  }), [state, login, register, logout, clearError, hasRole])
 
   return (
     <AuthContext.Provider value={value}>

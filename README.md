@@ -27,7 +27,42 @@ A full-stack healthcare management system built with Spring Boot (backend) and R
 - **Styling**: Tailwind CSS
 - **State Management**: React Context API
 
-## 🚀 Quick Start
+## 🐳 Docker Quick Start (Recommended)
+
+### Prerequisites
+- Docker Desktop installed and running
+- At least 4GB RAM available
+- Ports 80, 3000, 8080, 3306 available
+
+### Start with Docker
+```bash
+# Production mode (recommended)
+./docker-start.sh
+
+# Development mode (with logs)
+./docker-dev.sh
+
+# Manual start
+docker-compose up --build -d
+```
+
+### Access the Application
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:8080
+- **Database**: localhost:3306
+
+### Stop with Docker
+```bash
+./docker-stop.sh
+# or
+docker-compose down
+```
+
+For detailed Docker setup instructions, see [DOCKER_SETUP.md](DOCKER_SETUP.md).
+
+---
+
+## 🚀 Manual Setup (Alternative)
 
 ### Prerequisites
 - Java 17 or higher
@@ -155,12 +190,63 @@ cd frontend
 npm test
 ```
 
-## 🚀 Deployment
+## 🚀 CI/CD Pipeline
 
-The application can be deployed using various methods:
-- Docker containers
-- Traditional server deployment
-- Cloud platforms (AWS, Azure, GCP)
+### GitHub Actions (Recommended)
+
+The project includes comprehensive GitHub Actions workflows:
+
+- **Main Pipeline**: Automated testing, building, and deployment
+- **Security Scanning**: Weekly vulnerability scans with Trivy and CodeQL
+- **Docker Release**: Automated Docker image building and GitHub releases
+
+### Jenkins CI/CD (Alternative)
+
+For Jenkins-based CI/CD:
+
+```bash
+# Start Jenkins environment
+./jenkins/start-jenkins.sh
+
+# Access Jenkins at http://localhost:8081
+# SonarQube at http://localhost:9000
+# Nexus at http://localhost:8082
+```
+
+### Quick Start with CI/CD
+
+**GitHub Actions:**
+1. **Push to develop branch** → Automatic staging deployment
+2. **Push to main branch** → Automatic production deployment
+3. **Create version tag** → Automatic release creation
+
+**Jenkins:**
+1. **Configure pipeline** → Multi-branch pipeline
+2. **Set up credentials** → Database and registry credentials
+3. **Trigger builds** → Automatic on push/PR
+
+### Manual Deployment
+
+```bash
+# Staging deployment
+./deploy.sh staging
+
+# Production deployment
+./deploy.sh production
+```
+
+For detailed CI/CD setup:
+- **GitHub Actions**: [CI_CD_SETUP.md](CI_CD_SETUP.md)
+- **Jenkins**: [JENKINS_SETUP.md](JENKINS_SETUP.md)
+
+## 🚀 Deployment Options
+
+The application can be deployed using:
+
+- **Docker Compose** (Recommended for small deployments)
+- **Kubernetes** (Recommended for production)
+- **Cloud platforms** (AWS, Azure, GCP)
+- **Traditional server deployment**
 
 ## 🤝 Contributing
 

@@ -1,0 +1,70 @@
+# Essential Jenkins plugins
+blueocean
+docker-workflow
+docker-plugin
+kubernetes
+kubernetes-cli
+pipeline-stage-view
+workflow-aggregator
+workflow-job
+workflow-multibranch
+
+# Build and Test plugins
+maven-plugin
+gradle
+ant
+junit
+cobertura
+jacoco
+testng-results
+
+# Security plugins
+dependency-check-jenkins-plugin
+sonar
+owasp-dependency-check
+snyk-security-scanner
+aqua-security-scanner
+
+# Deployment plugins
+deployit-plugin
+deploy
+ssh
+ssh-slaves
+kubernetes-cd
+
+# Notification plugins
+slack
+email-ext
+telegram-notifications
+microsoft-teams-notification
+
+# Git plugins
+git
+github
+github-branch-source
+github-pullrequest
+gitlab-plugin
+
+# Docker plugins
+docker-build-step
+docker-commons
+docker-pipeline
+docker-slaves
+
+# Kubernetes plugins
+kubernetes-plugin
+kubernetes-cd
+helm
+
+# Monitoring plugins
+monitoring
+build-timeout
+timestamper
+warnings-ng
+
+# Utility plugins
+build-trigger-badge
+build-name-setter
+description-setter
+job-dsl
+configuration-as-code

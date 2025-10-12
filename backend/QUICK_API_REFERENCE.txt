@@ -1,0 +1,123 @@
+╔═══════════════════════════════════════════════════════════════════════╗
+║                    🚀 QUICK API REFERENCE                             ║
+║                    CICD Backend - Postman URLs                        ║
+╚═══════════════════════════════════════════════════════════════════════╝
+
+📍 BASE URL: http://localhost:8080/api
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔐 AUTHENTICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Login (POST)
+   http://localhost:8080/api/auth/login
+   Body: {"email":"admin@healthvault.com","password":"password123"}
+
+2. Register (POST)
+   http://localhost:8080/api/auth/register
+   Body: {"email":"new@email.com","password":"pass","name":"Name","role":"DOCTOR","department":"Dept"}
+
+3. Logout (POST)
+   http://localhost:8080/api/auth/logout
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+👥 USER MANAGEMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+4. Get All Users (GET)
+   http://localhost:8080/api/users
+
+5. Get User by ID (GET)
+   http://localhost:8080/api/users/1
+
+6. Get User by Email (GET)
+   http://localhost:8080/api/users/email/doctor@healthvault.com
+
+7. Get Users by Role (GET)
+   http://localhost:8080/api/users/role/admin
+   http://localhost:8080/api/users/role/doctor
+   http://localhost:8080/api/users/role/nurse
+
+8. Update User (PUT)
+   http://localhost:8080/api/users/2
+   Body: {"email":"...","password":"...","name":"...","role":"...","department":"..."}
+
+9. Delete User (DELETE)
+   http://localhost:8080/api/users/15
+
+10. Activate User (PUT)
+    http://localhost:8080/api/users/3/activate
+
+11. Get User Count (GET)
+    http://localhost:8080/api/users/count
+
+12. Get Count by Role (GET)
+    http://localhost:8080/api/users/count/role/admin
+    http://localhost:8080/api/users/count/role/doctor
+    http://localhost:8080/api/users/count/role/nurse
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🧪 TEST ENDPOINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. Basic Test (GET)
+    http://localhost:8080/api/test
+
+14. Hello Test (GET)
+    http://localhost:8080/api/test/hello
+
+15. Info Test (GET)
+    http://localhost:8080/api/test/info
+
+16. Health Check (GET)
+    http://localhost:8080/api/test/health
+
+17. Echo Test (POST)
+    http://localhost:8080/api/test/echo
+    Body: {"message":"test","data":123}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔑 TEST CREDENTIALS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Password for all: password123
+
+Admin:  admin@healthvault.com
+Doctor: doctor@healthvault.com
+Nurse:  nurse@healthvault.com
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📝 QUICK TEST SEQUENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. GET  http://localhost:8080/api/test/health
+2. GET  http://localhost:8080/api/users/count
+3. GET  http://localhost:8080/api/users
+4. POST http://localhost:8080/api/auth/login (with credentials)
+5. GET  http://localhost:8080/api/users/role/doctor
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📦 FILES CREATED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. POSTMAN_API_TESTING.md - Complete documentation
+2. CICD_Backend_API.postman_collection.json - Importable collection
+3. QUICK_API_REFERENCE.txt - This quick reference
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 HOW TO IMPORT TO POSTMAN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Open Postman
+2. Click "Import" button (top left)
+3. Drag and drop: CICD_Backend_API.postman_collection.json
+4. Collection with 17 requests will be imported!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

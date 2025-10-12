@@ -1,0 +1,175 @@
+jenkins:
+  systemMessage: "Jenkins configured automatically by Jenkins Configuration as Code plugin\n\n"
+  numExecutors: 4
+  scmCheckoutRetryCount: 3
+  mode: NORMAL
+  labelString: "master"
+
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "admin"
+
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+  remotingSecurity:
+    enabled: true
+
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: "DOCKER_HOST"
+            value: "unix:///var/run/docker.sock"
+          - key: "KUBECONFIG"
+            value: "/var/jenkins_home/.kube/config"
+
+  clouds:
+    - kubernetes:
+        name: "kubernetes"
+        serverUrl: "https://kubernetes.default"
+        namespace: "jenkins"
+        jenkinsUrl: "http://jenkins:8080"
+        jenkinsTunnel: "jenkins-agent:50000"
+        containerCapStr: "10"
+        maxRequestsPerHostStr: "32"
+        templates:
+          - name: "jenkins-agent"
+            label: "jenkins-agent"
+            nodeUsageMode: NORMAL
+            containers:
+              - name: "jnlp"
+                image: "jenkins/inbound-agent:latest"
+                resourceRequestCpu: "100m"
+                resourceRequestMemory: "128Mi"
+                resourceLimitCpu: "500m"
+                resourceLimitMemory: "512Mi"
+                envVars:
+                  - envVar:
+                      key: "JENKINS_URL"
+                      value: "http://jenkins:8080"
+
+jobs:
+  - script: >
+      multibranchPipelineJob('cicd-project') {
+        displayName('CICD Project Pipeline')
+        description('Automated CI/CD pipeline for the CICD project')
+        
+        branchSources {
+          github {
+            id('github-cicd-project')
+            scanCredentialsId('github-credentials')
+            repoOwner('your-username')
+            repository('cicd-project')
+            traits {
+              gitHubBranchDiscovery {
+                strategyId(1)
+              }
+              gitHubPullRequestDiscovery {
+                strategyId(1)
+              }
+              gitHubTagDiscovery()
+            }
+          }
+        }
+        
+        orphanedItemStrategy {
+          discardOldItems {
+            numToKeep(20)
+          }
+        }
+        
+        triggers {
+          githubPush()
+        }
+        
+        factory {
+          workflowBranchProjectFactory {
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              id: "mysql-root-password"
+              scope: GLOBAL
+              secret: "PRANAVk@28"
+              description: "MySQL root password"
+          - string:
+              id: "mysql-user"
+              scope: GLOBAL
+              secret: "app_user"
+              description: "MySQL user"
+          - string:
+              id: "mysql-password"
+              scope: GLOBAL
+              secret: "app_password"
+              description: "MySQL password"
+          - string:
+              id: "jwt-secret"
+              scope: GLOBAL
+              secret: "healthVaultSecretKeyForJWTTokenGeneration2024"
+              description: "JWT secret key"
+          - usernamePassword:
+              id: "docker-registry-credentials"
+              scope: GLOBAL
+              username: "your-docker-username"
+              password: "your-docker-password"
+              description: "Docker registry credentials"
+          - usernamePassword:
+              id: "github-credentials"
+              scope: GLOBAL
+              username: "your-github-username"
+              password: "your-github-token"
+              description: "GitHub credentials"
+
+tool:
+  maven:
+    installations:
+      - name: "Maven-3.8"
+        properties:
+          - installSource:
+              installers:
+                - maven:
+                    id: "3.8.6"
+  jdk:
+    installations:
+      - name: "JDK-17"
+        properties:
+          - installSource:
+              installers:
+                - jdkInstaller:
+                    id: "17"
+  nodeJS:
+    installations:
+      - name: "NodeJS-18"
+        properties:
+          - installSource:
+              installers:
+                - nodeJSInstaller:
+                    id: "18.17.0"
+
+unclassified:
+  slack:
+    teamDomain: "your-team"
+    token: "your-slack-token"
+    room: "#deployments"
+    startNotification: true
+    notifySuccess: true
+    notifyAborted: true
+    notifyNotBuilt: true
+    notifyUnstable: true
+    notifyRegression: true
+    notifyFailure: true
+    notifyBackToNormal: true
+    notifyRepeatedFailure: true
+    includeTestResults: true
+    includeCustomMessage: true
+    customMessage: "Build ${env.BUILD_STATUS}: ${env.JOB_NAME} - ${env.BUILD_URL}"

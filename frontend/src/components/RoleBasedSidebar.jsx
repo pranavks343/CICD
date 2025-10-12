@@ -164,12 +164,15 @@ function RoleBasedSidebar({ isOpen, onClose }) {
       )}
       
       {/* Sidebar */}
-      <div className={`
-        fixed inset-y-0 left-0 z-50 w-44 health-sidebar transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0
-        ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-      `}>
+      <div
+        className={`
+          fixed inset-y-0 left-0 z-50 w-48 sm:w-56 health-sidebar transform transition-transform duration-300 ease-in-out flex flex-col
+          lg:static lg:inset-0 lg:translate-x-0 lg:w-56 xl:w-60
+          ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+        `}
+      >
         {/* Logo section */}
-        <div className="flex items-center justify-between h-20 px-4 border-b border-white/20">
+        <div className="flex items-center justify-between h-20 px-5 border-b border-white/30">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-gradient-to-br from-medical-500 to-medical-600 rounded-xl shadow-medical">
               <Heart className="h-6 w-6 text-white" />
@@ -186,68 +189,67 @@ function RoleBasedSidebar({ isOpen, onClose }) {
             <X className="h-5 w-5" />
           </button>
         </div>
-        
-        <nav className="mt-6 px-3">
-          <div className="space-y-1">
-            {navigation.map((item) => {
-              const Icon = item.icon
-              return (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  className={`
-                    nav-item group
-                    ${isActive(item.href)
-                      ? 'nav-item-active'
-                      : 'nav-item-inactive'
-                    }
-                  `}
-                  onClick={() => onClose()}
-                >
-                  <Icon className={`h-5 w-5 ${item.color} transition-colors`} />
-                  <span className="font-medium">{item.name}</span>
-                </Link>
-              )
-            })}
-          </div>
-        </nav>
-        
-        {/* Quick stats */}
-        <div className="mt-8">
-          <h3 className="px-3 text-xs font-bold text-medical-700 uppercase tracking-wider mb-4">
-            Quick Stats
-          </h3>
-          <div className="space-y-3">
-            {quickStats.map((stat) => {
-              const Icon = stat.icon
-              return (
-                <div
-                  key={stat.label}
-                  className="flex items-center justify-between px-3 py-3 bg-gradient-to-r from-health-50 to-health-100 rounded-xl border border-health-200"
-                >
-                  <div className="flex items-center space-x-3">
-                    <Icon className="h-4 w-4 text-health-600" />
-                    <span className="text-sm font-medium text-health-800">{stat.label}</span>
-                  </div>
-                  <span className="text-lg font-bold text-health-700">{stat.value}</span>
-                </div>
-              )
-            })}
-          </div>
-        </div>
+        <div className="flex-1 overflow-y-auto px-4 py-6 space-y-8">
+          <nav>
+            <div className="space-y-2">
+              {navigation.map((item) => {
+                const Icon = item.icon
+                return (
+                  <Link
+                    key={item.name}
+                    to={item.href}
+                    className={`
+                      nav-item group
+                      ${isActive(item.href)
+                        ? 'nav-item-active'
+                        : 'nav-item-inactive'
+                      }
+                    `}
+                    onClick={() => onClose()}
+                  >
+                    <Icon className={`h-5 w-5 ${item.color} transition-colors`} />
+                    <span className="font-medium">{item.name}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          </nav>
 
-        {/* System status */}
-        <div className="mt-8 px-3">
-          <div className="p-3 bg-gradient-to-r from-medical-50 to-medical-100 rounded-xl border border-medical-200">
-            <div className="flex items-center space-x-2 mb-2">
+          {/* Quick stats */}
+          <section>
+            <h3 className="text-xs font-bold text-medical-700 uppercase tracking-wider mb-3">
+              Quick Stats
+            </h3>
+            <div className="space-y-3">
+              {quickStats.map((stat) => {
+                const Icon = stat.icon
+                return (
+                  <div
+                    key={stat.label}
+                    className="flex items-center justify-between rounded-xl border border-health-200 bg-gradient-to-r from-health-50 to-health-100 px-3 py-3"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <Icon className="h-4 w-4 text-health-600" />
+                      <span className="text-sm font-medium text-health-800">{stat.label}</span>
+                    </div>
+                    <span className="text-lg font-bold text-health-700">{stat.value}</span>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+
+          {/* System status */}
+          <section className="rounded-xl border border-medical-200 bg-gradient-to-r from-medical-50 to-medical-100 p-3">
+            <div className="mb-2 flex items-center space-x-2">
               <Shield className="h-4 w-4 text-medical-600" />
-              <span className="text-xs font-bold text-medical-700 uppercase tracking-wider">System Status</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-medical-700">System Status</span>
             </div>
             <div className="flex items-center space-x-2">
-              <div className="h-2 w-2 bg-health-500 rounded-full animate-pulse"></div>
+              <div className="h-2 w-2 animate-pulse rounded-full bg-health-500"></div>
               <span className="text-xs text-medical-600">All Systems Online</span>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </>

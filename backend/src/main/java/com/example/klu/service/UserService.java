@@ -39,7 +39,7 @@ public class UserService {
         }
         
         UserDto userDto = convertToDto(user);
-        return new AuthResponse(true, "Login successful", userDto);
+        return new AuthResponse(true, "Login successful", userDto, null);
     }
 
     public AuthResponse register(RegisterRequest registerRequest) {
@@ -58,18 +58,18 @@ public class UserService {
         User savedUser = userRepository.save(user);
         UserDto userDto = convertToDto(savedUser);
         
-        return new AuthResponse(true, "Registration successful", userDto);
+        return new AuthResponse(true, "Registration successful", userDto, null);
     }
 
     public List<UserDto> getAllUsers() {
-        return userRepository.findAllActiveUsersOrderByCreatedDate()
+        return userRepository.findAll()
                 .stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
 
     public List<UserDto> getUsersByRole(Role role) {
-        return userRepository.findActiveUsersByRole(role)
+        return userRepository.findByRole(role)
                 .stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
@@ -124,7 +124,7 @@ public class UserService {
     }
 
     public long getUserCount() {
-        return userRepository.countByIsActiveTrue();
+        return userRepository.count();
     }
 
     public long getUserCountByRole(Role role) {

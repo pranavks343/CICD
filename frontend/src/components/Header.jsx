@@ -10,17 +10,16 @@ function Header({ onMenuClick }) {
 
   return (
     <header className="health-header sticky top-0 z-40">
-      <div className="flex items-center justify-between px-6 py-4">
-        {/* Mobile menu button */}
-        <button
-          onClick={onMenuClick}
-          className="lg:hidden p-2 rounded-xl text-medical-600 hover:text-medical-700 hover:bg-medical-50 focus:outline-none focus:ring-4 focus:ring-medical-300 transition-all duration-300"
-        >
-          <Menu className="h-6 w-6" />
-        </button>
-        
-        {/* Logo and title */}
-        <div className="flex items-center space-x-4">
+      <div className="flex items-center px-6 py-4 gap-4">
+        {/* Left section */}
+        <div className="flex flex-1 items-center gap-3">
+          <button
+            onClick={onMenuClick}
+            className="lg:hidden p-2 rounded-xl text-medical-600 hover:text-medical-700 hover:bg-medical-50 focus:outline-none focus:ring-4 focus:ring-medical-300 transition-all duration-300"
+          >
+            <Menu className="h-6 w-6" />
+          </button>
+
           <div className="hidden lg:hidden items-center space-x-3">
             <div className="p-2 bg-gradient-to-br from-medical-500 to-medical-600 rounded-xl shadow-medical">
               <Heart className="h-6 w-6 text-white" />
@@ -30,22 +29,24 @@ function Header({ onMenuClick }) {
               <p className="text-xs text-medical-600 font-medium">Secure Health Records</p>
             </div>
           </div>
-          
-          {/* Search bar */}
-          <div className="hidden md:flex items-center relative">
-            <Search className="absolute left-3 h-4 w-4 text-medical-400" />
+        </div>
+
+        {/* Search bar */}
+        <div className="hidden md:flex flex-1 justify-center">
+          <div className="relative w-full max-w-xl">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-medical-400" />
             <input
               type="text"
               placeholder="Search patients, records..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-4 py-2 w-80 bg-white/80 backdrop-blur-sm border border-medical-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-medical-300 focus:border-medical-500 transition-all duration-300"
+              className="w-full rounded-xl border border-medical-200 bg-white/80 px-11 py-2 backdrop-blur-sm focus:outline-none focus:ring-4 focus:ring-medical-300 focus:border-medical-500 transition-all duration-300"
             />
           </div>
         </div>
         
         {/* Right side actions */}
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-1 items-center justify-end space-x-3">
           {/* System status indicator */}
           <div className="hidden lg:flex items-center space-x-2 px-3 py-2 bg-white/80 backdrop-blur-sm rounded-xl border border-medical-200">
             {systemStatus.isOnline ? (
